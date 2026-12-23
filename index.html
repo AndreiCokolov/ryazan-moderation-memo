@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Discord — Памятка модерации Ryazan [52]</title>
+<style>
+  :root{
+    --bg:#0d1117; --bg2:#161b22; --card:#1c2330; --line:#2a3444;
+    --txt:#e6edf3; --muted:#8b98a9; --accent:#58a6ff; --accent2:#7ee787;
+    --warn:#f0883e; --danger:#f85149; --discord:#5865F2;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:'Segoe UI',system-ui,-apple-system,Roboto,sans-serif;
+    background:var(--bg); color:var(--txt); line-height:1.6;
+    background-image:radial-gradient(circle at 20% 0%,#1a2740 0%,transparent 45%),
+                     radial-gradient(circle at 80% 100%,#1a2f2a 0%,transparent 45%);
+    background-attachment:fixed; position:relative;
+  }
+  #snowCanvas{position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:1;}
+  #bigSnow{position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:1; opacity:.55;}
+  .wrap{max-width:960px;margin:0 auto;padding:0 20px;position:relative;z-index:2}
+
+  .topnav{
+    position:sticky; top:0; z-index:40;
+    background:rgba(13,17,23,.88); backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  .topnav .inner{
+    max-width:960px; margin:0 auto; padding:10px 16px;
+    display:flex; gap:8px; overflow-x:auto; scrollbar-width:thin;
+  }
+  .topnav .inner::-webkit-scrollbar{height:4px}
+  .topnav .inner::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px}
+  .navbtn{
+    flex:0 0 auto; background:var(--bg2); border:1px solid var(--line);
+    color:var(--txt); border-radius:999px; padding:7px 14px;
+    font-size:13px; font-weight:600; cursor:pointer; white-space:nowrap;
+    transition:border-color .15s, color .15s, background .15s;
+  }
+  .navbtn:hover{border-color:var(--accent); color:var(--accent)}
+  .navbtn.active{background:var(--accent); color:#08111f; border-color:var(--accent)}
+
+  header{padding:40px 0 20px;text-align:center}
+  .badge{display:inline-block;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--accent);border:1px solid var(--line);border-radius:999px;padding:6px 16px;margin-bottom:18px;background:var(--bg2)}
+  h1{font-size:clamp(26px,5vw,42px);font-weight:800;line-height:1.2;margin-bottom:14px}
+  h1 span{color:var(--accent)}
+  .sub{color:var(--muted);font-size:15px;max-width:640px;margin:0 auto}
+  .author{margin-top:14px;font-size:13px;color:var(--muted)}
+  .author b{color:var(--accent2)}
+
+  .music-btn{position:fixed; bottom:20px; right:20px; z-index:50; background:var(--discord); color:#fff; border:none; border-radius:50%; width:56px; height:56px; font-size:24px; cursor:pointer; box-shadow:0 6px 24px rgba(88,101,242,.5); display:flex; align-items:center; justify-content:center; transition:transform .15s, filter .15s;}
+  .music-btn:hover{filter:brightness(1.15); transform:scale(1.06)}
+  .music-btn.playing{animation:pulse 1.4s ease-in-out infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 6px 24px rgba(88,101,242,.5)}50%{box-shadow:0 6px 40px rgba(88,101,242,.9)}}
+
+  .countdown{margin:32px auto;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:28px 20px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+  .countdown h2{font-size:18px;color:var(--muted);font-weight:500;margin-bottom:6px}
+  .countdown .date{color:var(--accent);font-weight:600;margin-bottom:22px}
+  .timer{display:flex;justify-content:center;gap:14px;flex-wrap:wrap}
+  .tbox{background:var(--bg2);border:1px solid var(--line);border-radius:14px;min-width:78px;padding:14px 8px}
+  .tbox .num{font-size:32px;font-weight:800;color:var(--txt);font-variant-numeric:tabular-nums}
+  .tbox .lbl{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-top:4px}
+
+  section{margin:56px 0; scroll-margin-top:72px}
+  .sec-head{display:flex;align-items:flex-start;gap:16px;margin-bottom:22px}
+  .sec-num{flex:0 0 auto;font-size:28px;font-weight:800;color:var(--accent);opacity:.65;font-variant-numeric:tabular-nums;line-height:1}
+  .sec-head h2{font-size:clamp(20px,3.5vw,28px);font-weight:700;line-height:1.25}
+  .sec-head p{color:var(--muted);font-size:14px;margin-top:4px}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:16px}
+  .card h3{font-size:17px;margin-bottom:10px;color:var(--txt)}
+  .card p{color:var(--muted);font-size:15px}
+  .card .hl{color:var(--accent2);font-weight:600}
+  .card .warn{color:var(--warn);font-weight:600}
+  .card .danger{color:var(--danger);font-weight:600}
+
+  ul.clean{list-style:none;padding:0}
+  ul.clean li{position:relative;padding:9px 0 9px 26px;color:var(--muted);font-size:15px;border-bottom:1px dashed var(--line)}
+  ul.clean li:last-child{border-bottom:none}
+  ul.clean li::before{content:"—";position:absolute;left:0;color:var(--accent);font-weight:700}
+
+  .steps{counter-reset:step;display:grid;gap:14px}
+  .step{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px 18px 62px;position:relative}
+  .step::before{counter-increment:step;content:counter(step);position:absolute;left:18px;top:18px;width:30px;height:30px;border-radius:50%;background:var(--accent);color:#08111f;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center}
+  .step h3{font-size:16px;margin-bottom:6px}
+  .step p{color:var(--muted);font-size:14px}
+
+  .timeline{display:flex;gap:14px;flex-wrap:wrap;margin-top:16px}
+  .tl-item{flex:1 1 220px;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:16px;text-align:center}
+  .tl-item .big{font-size:22px;font-weight:800;color:var(--accent)}
+  .tl-item .txt{color:var(--muted);font-size:13px;margin-top:4px}
+
+  .sources{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:22px}
+  .sources h3{font-size:17px;margin-bottom:10px}
+  .sources p{color:var(--muted);font-size:14px;margin-bottom:10px}
+
+  .res-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px}
+  .res-item{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:18px;text-align:center;text-decoration:none;color:var(--txt);transition:border-color .15s,transform .15s}
+  .res-item:hover{border-color:var(--accent);transform:translateY(-2px)}
+  .res-item .ico{font-size:28px;margin-bottom:8px}
+  .res-item .name{font-weight:700;font-size:15px}
+  .res-item .note{font-size:12px;color:var(--muted);margin-top:4px}
+
+  .form-row{margin-bottom:14px}
+  .form-row label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px;font-weight:600}
+  .form-row input,.form-row textarea,.form-row select{width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:11px 14px;color:var(--txt);font-size:14px;font-family:inherit;transition:border-color .15s}
+  .form-row input:focus,.form-row textarea:focus,.form-row select:focus{outline:none;border-color:var(--accent)}
+  .form-row textarea{min-height:90px;resize:vertical}
+  .btn{background:var(--accent);color:#08111f;border:none;border-radius:10px;padding:11px 26px;font-size:14px;font-weight:700;cursor:pointer;transition:transform .12s,filter .12s}
+  .btn:hover{filter:brightness(1.12)}
+  .btn:active{transform:scale(.97)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn.sec{background:var(--bg2);color:var(--txt);border:1px solid var(--line)}
+  .form-msg{margin-top:10px;font-size:13px;color:var(--accent2);min-height:20px}
+
+  .entry{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:10px}
+  .entry .meta{font-size:12px;color:var(--muted);margin-bottom:4px}
+  .entry .meta b{color:var(--accent)}
+  .entry .body{font-size:14px;color:var(--txt)}
+
+  .game{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;text-align:center}
+  .game h2{font-size:22px;margin-bottom:6px}
+  .game .tag{display:inline-block;font-size:12px;color:var(--accent);border:1px solid var(--line);border-radius:999px;padding:3px 12px;margin-bottom:14px;background:var(--bg2)}
+  .game .info{display:flex;justify-content:center;gap:26px;margin-bottom:14px;font-size:15px}
+  .game .info b{color:var(--accent2)}
+  .game canvas{width:100%;max-width:640px;height:360px;background:#0a1220;border:1px solid var(--line);border-radius:14px;display:block;margin:0 auto 16px;touch-action:none;cursor:crosshair}
+  .game .hint{color:var(--muted);font-size:13px;margin-top:12px}
+
+  .modal-overlay{position:fixed;inset:0;background:rgba(4,8,16,.72);backdrop-filter:blur(4px);z-index:100;display:none;align-items:center;justify-content:center;padding:20px}
+  .modal-overlay.show{display:flex}
+  .modal{background:var(--card);border:1px solid var(--line);border-radius:20px;max-width:480px;width:100%;padding:30px 26px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.6);animation:pop .25s ease}
+  @keyframes pop{from{transform:scale(.92);opacity:0}to{transform:scale(1);opacity:1}}
+  .modal .big-ico{font-size:52px;margin-bottom:10px}
+  .modal h3{font-size:22px;margin-bottom:10px;color:var(--accent)}
+  .modal p{color:var(--muted);font-size:15px;margin-bottom:14px}
+  .modal .btn{margin-top:6px}
+
+  .audio-links{display:grid;gap:10px;margin-top:12px}
+  .audio-links a{color:var(--accent);font-size:14px;text-decoration:none;border-bottom:1px dashed var(--line);padding-bottom:4px;word-break:break-all}
+  .audio-links a:hover{color:var(--accent2)}
+
+  footer{text-align:center;padding:44px 0 60px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);margin-top:60px;position:relative;z-index:2}
+  footer b{color:var(--accent2)}
+  footer a{color:var(--accent);text-decoration:none}
+  footer a:hover{text-decoration:underline}
+  .dev-note{display:inline-block;margin-top:6px;font-size:12px;color:var(--muted)}
+
+  @media(max-width:560px){
+    .tbox{min-width:64px;padding:12px 6px}
+    .tbox .num{font-size:24px}
+    .step{padding:16px 16px 16px 56px}
+    .step::before{left:14px;top:16px}
+    .music-btn{width:48px;height:48px;font-size:20px;bottom:14px;right:14px}
+  }
+</style>
+</head>
+<body>
+
+<canvas id="snowCanvas"></canvas>
+<canvas id="bigSnow"></canvas>
+<button class="music-btn" id="musicBtn" title="Музыка">🎵</button>
+
+<nav class="topnav">
+  <div class="inner">
+    <button class="navbtn" data-target="s-chsm">ЧСМ</button>
+    <button class="navbtn" data-target="s-check">Проверка заявок</button>
+    <button class="navbtn" data-target="s-limits">Ограничения</button>
+    <button class="navbtn" data-target="s-psj">ПСЖ</button>
+    <button class="navbtn" data-target="s-deny">Отказ</button>
+    <button class="navbtn" data-target="s-rules-br">Правила Discord</button>
+    <button class="navbtn" data-target="s-rules-mod">Правила модерации</button>
+    <button class="navbtn" data-target="s-lead">Связь с руководством</button>
+    <button class="navbtn" data-target="s-reviews">Отзывы</button>
+    <button class="navbtn" data-target="s-tech">Тех-раздел</button>
+    <button class="navbtn" data-target="s-sources">Источники</button>
+    <button class="navbtn" data-target="s-res">Ресурсы</button>
+    <button class="navbtn" data-target="s-music">Музыка</button>
+    <button class="navbtn" data-target="s-game1">Снежинки</button>
+    <button class="navbtn" data-target="s-game2">Ёлочка</button>
+  </div>
+</nav>
+
+<header class="wrap">
+  <div class="badge">Discord · Памятка сообщества</div>
+  <h1>Памятка Discord-сообщества модерации <span>Ryazan [52]</span></h1>
+  <p class="sub">Здесь собраны сведения о ЧСМ, заявках, правилах и условиях набора на пост модератора Discord-сообщества Ryazan [52].</p>
+  <p class="author">Автор памятки: <b>Andrei_Cokolov</b> · исключительно для модерации Discord-сообщества Ryazan [52]</p>
+</header>
+
+<main class="wrap">
+
+  <div class="countdown">
+    <h2>Зимний отсчёт</h2>
+    <div class="date">До Нового года — 1 января 2027</div>
+    <div class="timer">
+      <div class="tbox"><div class="num" id="d">0</div><div class="lbl">дней</div></div>
+      <div class="tbox"><div class="num" id="h">0</div><div class="lbl">часов</div></div>
+      <div class="tbox"><div class="num" id="m">0</div><div class="lbl">минут</div></div>
+      <div class="tbox"><div class="num" id="s">0</div><div class="lbl">секунд</div></div>
+    </div>
+  </div>
+
+  <section id="s-chsm">
+    <div class="sec-head"><div class="sec-num">01</div><div><h2>Сроки ЧСМ за неустойку</h2><p>Сроки, которые действуют в сообществе Ryazan [52].</p></div></div>
+    <div class="card"><h3>Если вы отстояли <span class="hl">более 7 дней</span></h3><p>ЧСМ выдаётся на <span class="hl">30 дней</span>.</p></div>
+    <div class="card"><h3>Если вы отстояли <span class="hl">менее 7 дней</span></h3><p>ЧСМ выдаётся на <span class="hl">60 дней</span>.</p></div>
+    <div class="card"><h3>Если вы отстояли <span class="hl">менее суток</span></h3><p>Например, 3 часа. ЧСМ выдаётся на <span class="danger">90 дней</span>.</p></div>
+    <div class="card"><p class="warn">Важно: срок для случая ровно 7 дней в исходных сведениях не уточнён.</p></div>
+  </section>
+
+  <section id="s-check">
+    <div class="sec-head"><div class="sec-num">02</div><div><h2>От заявки до обзвона</h2><p>Как проверяют заявки на пост модератора.</p></div></div>
+    <div class="steps">
+      <div class="step"><h3>Проверяют аккаунты</h3><p>Заместитель главного модератора или Главный модератор берёт заявление и начинает проверку: насколько развиты аккаунты кандидата во «ВКонтакте» и на форуме.</p></div>
+      <div class="step"><h3>Проверяют блокировки</h3><p>Уточняется наличие блокировок в ЧСС, ЧСМ и ЧСТ.</p></div>
+      <div class="step"><h3>Проверяют кандидата в игре</h3><p>Если таких блокировок нет, кандидата проверяют в игре — на игровые блокировки и другие обстоятельства.</p></div>
+      <div class="step"><h3>Допуск к обзвону</h3><p>После всей тщательной проверки кандидата допускают к обзвону и добавляют в специальную беседу, где он уже проходит обзвон.</p></div>
+    </div>
+  </section>
+
+  <section id="s-limits">
+    <div class="sec-head"><div class="sec-num">03</div><div><h2>Ограничения и исключение</h2><p>Можно ли занять должность с ЧСС, ЧСМ или ЧСТ?</p></div></div>
+    <div class="card"><h3>Сначала обжалование</h3><p>С активным ЧСМ кандидат сразу не допускается к должности — у него чёрный список модерации. Сначала следует <span class="hl">обжаловать блокировку</span> через определённое время.</p></div>
+    <div class="card"><h3>Нельзя встать на пост</h3><p>С активным <span class="danger">ЧСМ, ЧСА</span> встать на пост модератора нельзя.</p></div>
+    <div class="card"><h3>Пост младшего модератора</h3><p><span class="hl">Исключение:</span> на пост младшего модератора можно встать с ЧСС и ЧСТ в том случае, если ЧСС выдан за неустойку или уход по собственному желанию.</p></div>
+  </section>
+
+  <section id="s-psj">
+    <div class="sec-head"><div class="sec-num">04</div><div><h2>Уход ПСЖ и условия, чтобы не получить ЧСМ</h2><p>Переход между должностями.</p></div></div>
+    <div class="card"><p>Чтобы не получить ЧСМ, необходимо отстоять минимальный срок и обязательно повыситься с младшего модератора на должность модератора. Если вы ушли, отстояв срок, но не повысившись, — это рассчитывается <span class="hl">пунктом 2.12 общих правил модерации</span>: если младший модератор не достиг должности модератора и покидает пост ПСЖ либо снят по каким-либо причинам, данный человек может быть занесён в ЧСМ сроком <span class="danger">90 дней</span>.</p></div>
+    <div class="timeline">
+      <div class="tl-item"><div class="big">7 дней</div><div class="txt">на посту младшего модератора</div></div>
+      <div class="tl-item"><div class="big">7–15 дней</div><div class="txt">на посту модератора</div></div>
+    </div>
+  </section>
+
+  <section id="s-deny">
+    <div class="sec-head"><div class="sec-num">05</div><div><h2>Критерии отказа</h2><p>По каким причинам может быть отказана заявка на пост модератора Discord?</p></div></div>
+    <div class="card">
+      <ul class="clean">
+        <li>Покупка или продажа игровой валюты</li>
+        <li>Покупка или продажа аккаунта</li>
+        <li>Передача аккаунта третьим лицам</li>
+        <li>Попытки продажи любого игрового имущества или игрового аккаунта за реальные деньги</li>
+        <li>Багоюз, благодаря которому игрок смог получить недопустимое количество предметов/средств</li>
+        <li>Трансфер имущества между серверами проекта</li>
+        <li>Махинации</li>
+        <li>Сливы в любых проявлениях</li>
+        <li>Намеренное нанесение вреда ресурсам проекта</li>
+        <li>Попытки или действия, которые могут навредить репутации проекта</li>
+        <li>Распространение информации и материалов, которые имеют непосредственное отношение к работе администрации проекта</li>
+        <li>Распространение личной информации игроков и их родственников</li>
+        <li>Подделка доказательств</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="s-rules-br">
+    <div class="sec-head"><div class="sec-num">06</div><div><h2>Правила Discord-сервера Black Russia</h2><p>Пункты 2.1–2.21, 3.1–3.5, 4.1–4.4, 5.1–5.3 с указанием возможных наказаний.</p></div></div>
+    <div class="card">
+      <h3>Какие бывают наказания</h3>
+      <ul class="clean">
+        <li><b>Устное предупреждение</b> — замечание без записи в историю нарушений.</li>
+        <li><b>Предупреждение</b> — фиксируется в истории нарушений.</li>
+        <li><b>Мут 90 минут</b> — временная блокировка чата.</li>
+        <li><b>Бан 7–15 дней</b> — временная блокировка доступа к серверу.</li>
+        <li><b>Бан создания приватных комнат 3–7 дней</b> — запрет на создание приватных комнат.</li>
+        <li><b>Перманентная блокировка</b> — постоянная блокировка.</li>
+        <li><b>Глобальная блокировка</b> — блокировка на всех серверах проекта.</li>
+        <li><b>Обнуление</b> — сброс игрового прогресса/имущества.</li>
+      </ul>
+    </div>
+    <div class="card"><h3>Раздел 2. Общие правила</h3></div>
+    <div class="card"><p><b>2.1.</b> Запрещено неадекватное поведение в любой форме, завуалированные и саркастичные сообщения и действия, созданные в целях оскорбления пользователя или для провокации и дальнейшего розжига конфликта.</p><p class="warn">Наказание: Устное предупреждение / Предупреждение / Мут 90 минут / Бан 7–15 дней</p></div>
+    <div class="card"><p><b>2.2.</b> Запрещён трансфер Discord валюты между серверами проекта.</p><p class="warn">Наказание: Перманентная блокировка / Обнуление</p></div>
+    <div class="card"><p><b>2.3.</b> Запрещена реклама любого направления за исключением официальных ресурсов проекта.</p><p><i>Примечание:</i> Реклама других игровых проектов и вещей, связанных с реальными средствами, наказывается глобальной блокировкой.</p><p class="warn">Наказание: Мут 90 минут / Бан 7–15 дней / Перманентная блокировка / Глобальная блокировка</p></div>
+    <div class="card"><p><b>2.4.</b> Запрещено размещение и показ любого возрастного контента, который несёт в себе интимный или насильственный характер, а также фотографии, содержащие «шок контент».</p><p class="warn">Наказание: Мут 90 минут / Бан 7–15 дней / Перманентная блокировка</p></div>
+    <div class="card"><p><b>2.5.</b> Запрещено распространение любой персональной информации пользователя без его согласия.</p><p class="warn">Наказание: Бан 7–15 дней / Перманентная блокировка</p></div>
+    <div class="card"><p><b>2.6.</b> Запрещены любые попытки обмана пользователя или введение его в заблуждение / замешательство.</p><p class="warn">Наказание: Мут 90 минут / Бан 7–15 дней / Перманентная блокировка</p></div>
+    <div class="card"><p><b>2.7.</b> Запрещены абсолютно любые споры на тему политики и религии.</p><p class="warn">Наказание: Устное предупреждение / Мут 90 минут / Бан 7–15 дней</p></div>
+    <div class="card"><p><b>2.8.</b> Запрещены прямые и косвенные обсуждения продажи, передачи или обмена чего-либо за реальные денежные средства.</p><p class="warn">Наказание: Бан 7–15 дней / Перманентная блокировка / Глобальная блокировка</p></div>
+    <div class="card"><p><b>2.9.</b> Запрещено пользоваться уязвимостями правил, недоработками или багами систем и плагинами, дающими преимущества перед другими пользователями.</p><p><i>Примечание:</i> Игрок объясняет свою невиновность тем, что какой-либо пункт правил недостаточно расписан, но вина очевидна.</p><p class="warn">Наказание: Бан 7–15 дней / Перманентная блокировка / Глобальная блокировка / Обнуление</p></div>
+    <div class="card"><p><b>2.10.</b> Запрещено вымогательство и попрошайничество при общении в Discord серверах проекта во всех возможных проявлениях.</p><p class="warn">Наказание: Устное предупреждение / Предупреждение / Мут 90 минут</p></div>
+    <div class="card"><p><b>2.11.</b> Запрещены любые деструктивные действия по отношению к проекту: неконструктивная критика, призывы покинуть проект, попытки нарушить его развитие или любые другие действия, которые несут негативное влияние.</p><p class="warn">Наказание: Бан 7–15 дней / Перманентная блокировка / Глобальная блокировка</p></div>
+    <div class="card"><p><b>2.12.</b> Запрещено любым способом обходить выданные или находящиеся на рассмотрении наказания.</p><p class="warn">Наказание: Перманентная блокировка</p></div>
+    <div class="card"><p><b>2.13.</b> Запрещены прямые или косвенные упоминания либо оскорбления родных пользователя.</p><p class="warn">Наказание: Мут 90 минут / Бан 7–15 дней</p></div>
+    <div class="card"><p><b>2.14.</b> Запрещено распространение сторонних файлов в любом формате.</p><p class="warn">Наказание: Бан 7–15 дней / Перманентная блокировка / Глобальная блокировка</p></div>
+    <div class="card"><p><b>2.15.</b> Запрещена любая пропаганда наркотиков, терроризма и других вещей, нарушающих законы.</p><p class="warn">Наказание: Перманентная блокировка / Глобальная блокировка</p></div>
+    <div class="card"><p><b>2.16.</b> Запрещены любые формы расизма, сексизма, нацизма, пропагандирование запрещённых движений и дискриминация пользователей по различным признакам.</p><p class="warn">Наказание: Устное предупреждение / Предупреждение / Мут 90 минут / Бан 7–15 дней</p></div>
+    <div class="card"><p><b>2.17.</b> Запрещены любые попытки помехи в работе модерации или администрации проекта.</p><p class="warn">Наказание: Устное предупреждение / Предупреждение / Мут 90 минут</p></div>
+    <div class="card"><p><b>2.18.</b> Запрещена провокация или побуждение пользователей к нарушению любых действующих правил проекта.</p><p class="warn">Наказание: Мут 90 минут / Бан 7–15 дней</p></div>
+    <div class="card"><p><b>2.19.</b> Запрещены прямые или косвенные угрозы в адрес пользователей.</p><p class="warn">Наказание: Мут 90 минут / Бан 7–15 дней</p></div>
+    <div class="card"><p><b>2.20.</b> Запрещено многократное нарушение правил Discord сервера.</p><p><i>Примечание:</i> Более пяти блокировок чатов / трёх строгих предупреждений, которые были получены за прошедшие 7 дней.</p><p class="warn">Наказание: Бан 7–15 дней / Перманентная блокировка</p></div>
+    <div class="card"><p><b>2.21.</b> Запрещено создание приватных комнат с названием, нарушающим правила Discord серверов и проекта.</p><p class="warn">Наказание: Бан создания приватных комнат 3–7 дней</p></div>
+
+    <div class="card"><h3>Раздел 3. Текстовые каналы</h3></div>
+    <div class="card"><p><b>3.1.</b> Запрещено флудить, спамить и писать не по теме в каналах, которые имеют определённое назначение.</p><p class="warn">Наказание: Устное предупреждение / Предупреждение / Мут 90 минут</p></div>
+    <div class="card"><p><b>3.2.</b> Запрещено упоминать пользователей в текстовых каналах общения без сопровождающего сообщения, просто упоминая человека в чате.</p><p class="warn">Наказание: Устное предупреждение / Предупреждение / Мут 90 минут</p></div>
+    <div class="card"><p><b>3.3.</b> Запрещено чрезмерное использование верхнего регистра (CapsLock) при написании любого сообщения.</p><p class="warn">Наказание: Устное предупреждение / Предупреждение / Мут 90 минут</p></div>
+    <div class="card"><p><b>3.4.</b> Запрещено злоупотребление знаками препинания и прочих символов.</p><p><i>Пример:</i> Как дела ??????</p><p class="warn">Наказание: Устное предупреждение / Предупреждение / Мут 90 минут</p></div>
+    <div class="card"><p><b>3.5.</b> Запрещено многократное упоминание пользователя.</p><p class="warn">Наказание: Мут 90 минут</p></div>
+
+    <div class="card"><h3>Раздел 4. Голосовые каналы</h3></div>
+    <div class="card"><p><b>4.1.</b> Запрещено целенаправленное создание помехи общению пользователей любыми доступными способами.</p><p class="warn">Наказание: Устное предупреждение / Мут 90 минут</p></div>
+    <div class="card"><p><b>4.2.</b> Запрещено использование сторонних программ для воспроизведения звуков через микрофон.</p><p class="warn">Наказание: Устное предупреждение / Мут 90 минут</p></div>
+    <div class="card"><p><b>4.3.</b> Запрещено использование неправильно настроенного микрофона с чрезмерным усилением, фоном или шипением.</p><p class="warn">Наказание: Устное предупреждение / Мут 90 минут</p></div>
+    <div class="card"><p><b>4.4.</b> Запрещено использование программ для изменения голоса.</p><p class="warn">Наказание: Устное предупреждение / Мут 90 минут</p></div>
+
+    <div class="card"><h3>Раздел 5. Профиль и никнейм</h3></div>
+    <div class="card"><p><b>5.1.</b> Запрещено копирование чужих профилей.</p><p class="warn">Наказание: Устное предупреждение / Предупреждение / Бан 7–15 дней / Перманентная блокировка</p></div>
+    <div class="card"><p><b>5.2.</b> Запрещено использование оскорбительных и провокационных никнеймов или оформлений профиля.</p><p class="warn">Наказание: Устное предупреждение / Бан 7–15 дней</p></div>
+    <div class="card"><p><b>5.3.</b> Запрещено использовать в никнейме теги и префиксы любой должности, не имея к ним никакого отношения, а также не относящиеся к официальным должностям проекта.</p><p><i>Примечание:</i> На фракционные должности правило не распространяется.</p><p class="warn">Наказание: Устное предупреждение / Предупреждение / Бан 7–15 дней</p></div>
+  </section>
+
+  <section id="s-rules-mod">
+    <div class="sec-head"><div class="sec-num">07</div><div><h2>Правила модерации Discord</h2><p>Общая информация и основные положения (1.01–1.07, 2.01–2.13).</p></div></div>
+    <div class="card">
+      <h3>Общая информация — основное положение</h3>
+      <ul class="clean">
+        <li><b>1.01.</b> Модератор — это один из представителей Discord-сервера, который помогает пользователям в решении всевозможных вопросов, а также следит за порядком и соблюдением всех установленных правил.</li>
+        <li><b>1.02.</b> В обязанности работы модератора входит:
+          <br>• Контроль порядка в текстовых и голосовых каналах сервера;
+          <br>• Модерация поданных пользователями жалоб;
+          <br>• Оказание своевременной помощи пользователям сервера;
+          <br>• Повышение уровня досуга пользователей.</li>
+        <li><b>1.03.</b> Каждый модератор имеет полное право на выходные дни с одобрения главного модератора / заместителя главного модератора.</li>
+        <li><b>1.04.</b> У модераторов работает система выговоров, которая препятствует их повышению и пребыванию в статусе модератора.</li>
+        <li><b>1.05.</b> Выговор снимается по решению главного модератора / заместителя главного модератора по итогам проявленной активности и выполненного объёма работы.</li>
+        <li><b>1.06.</b> Модерация сервера никогда не станет запрашивать всевозможные личные данные игроков сервера. В случае поступления подобного запроса необходимо незамедлительно сообщить главному модератору или его заместителю.</li>
+        <li><b>1.07.</b> Иерархия прав модераторов делится на восемь групп:
+          <br>• Первый уровень: младший модератор;
+          <br>• Второй уровень: модератор;
+          <br>• Третий уровень: старший модератор;
+          <br>• Четвёртый уровень: куратор модерации;
+          <br>• Пятый уровень: заместитель главного модератора;
+          <br>• Шестой уровень: главный модератор;
+          <br>• Седьмой уровень: заместитель руководителя модераторов;
+          <br>• Восьмой уровень: руководитель модераторов.</li>
+      </ul>
+    </div>
+    <div class="card"><h3>Основные положения</h3></div>
+    <div class="card"><p><b>2.01.</b> Запрещено выдавать наказания по доказательствам, которые предоставили в ЛС и т.д.</p></div>
+    <div class="card"><p><b>2.02.</b> Запрещено снимать или заменять наказания, выданные другим модератором.</p><p><i>Исключение:</i> главный модератор, заместитель главного модератора и руководство проекта (имея на то какую-либо причину).</p></div>
+    <div class="card"><p><b>2.03.</b> Все наказания обязательно должны выдаваться строго по регламенту сервера.</p></div>
+    <div class="card"><p><b>2.04.</b> Запрещено занимать какие-либо должности на проектах со схожей тематикой.</p></div>
+    <div class="card"><p><b>2.05.</b> Модератор обязан соблюдать субординацию по отношению к пользователям или коллегам.</p></div>
+    <div class="card"><p><b>2.06.</b> Модератор обязан своевременно предоставлять руководству доказательства на выданные наказания.</p></div>
+    <div class="card"><p><b>2.07.</b> Запрещено показывать своё преимущество над другими пользователями.</p></div>
+    <div class="card"><p><b>2.08.</b> Модератор обязан выдавать наказания беспристрастно.</p></div>
+    <div class="card"><p><b>2.09.</b> Модератор может занимать данную должность только на одном сервере проекта.</p></div>
+    <div class="card"><p><b>2.10.</b> Модератор обязан знать все актуальные правила сервера.</p></div>
+    <div class="card"><p><b>2.11.</b> Модератору запрещено распространять информацию, касающуюся его деятельности.</p></div>
+    <div class="card"><p><b>2.12.</b> Если младший модератор не достиг должности модератора и покидает пост по собственному желанию, либо он снят с должности по каким-либо причинам, данный человек может быть занесён в чёрный список модераторов сроком до <span class="danger">90 дней</span>.</p></div>
+    <div class="card"><p><b>2.13.</b> Главный модератор несёт ответственность за свою команду модераторов, имеет право формировать команду на своё усмотрение, назначать на должности, а также снимать с должности модератора по утрате доверия.</p></div>
+  </section>
+
+  <section id="s-lead">
+    <div class="sec-head"><div class="sec-num">08</div><div><h2>Связь с руководством</h2><p>Как обратиться к Главной модерации Ryazan [52].</p></div></div>
+    <div class="card"><h3>Через Discord</h3><p>Обращайтесь в личные сообщения Главному модератору или Заместителю главного модератора в Discord-сообществе Ryazan [52].</p></div>
+    <div class="card"><h3>Через форму ниже</h3><p>Опишите вопрос — сообщение сохранится локально и будет доступно в разделе «Тех-раздел».</p></div>
+    <div class="card">
+      <div class="form-row"><label for="contactNick">Ваш ник</label><input type="text" id="contactNick" placeholder="Например, Andrei_Cokolov"></div>
+      <div class="form-row"><label for="contactMsg">Сообщение</label><textarea id="contactMsg" placeholder="Опишите вопрос..."></textarea></div>
+      <button class="btn" id="contactSend">Отправить обращение</button>
+      <div class="form-msg" id="contactMsgOut"></div>
+    </div>
+  </section>
+
+  <section id="s-reviews">
+    <div class="sec-head"><div class="sec-num">09</div><div><h2>Отзывы</h2><p>Оставьте отзыв о памятке или работе модерации.</p></div></div>
+    <div class="card">
+      <div class="form-row"><label for="revNick">Ваш ник</label><input type="text" id="revNick" placeholder="Ник"></div>
+      <div class="form-row"><label for="revText">Отзыв</label><textarea id="revText" placeholder="Что понравилось / что улучшить..."></textarea></div>
+      <button class="btn" id="revSend">Оставить отзыв</button>
+      <div class="form-msg" id="revMsgOut"></div>
+    </div>
+    <div id="revList"></div>
+  </section>
+
+  <section id="s-tech">
+    <div class="sec-head"><div class="sec-num">10</div><div><h2>Тех-раздел</h2><p>Отдельное обращение: что добавить, что подправить, дата. Почта <b>andreicokolow0405@gmail.com</b>.</p></div></div>
+    <div class="card">
+      <h3>Обращение в тех-раздел</h3>
+      <div class="form-row"><label for="techNick">Ник</label><input type="text" id="techNick" placeholder="Ваш ник"></div>
+      <div class="form-row"><label for="techTheme">Тема</label>
+        <select id="techTheme">
+          <option value="Добавить раздел">Добавить раздел</option>
+          <option value="Подправить текст">Подправить текст</option>
+          <option value="Ошибка на сайте">Ошибка на сайте</option>
+          <option value="Другое">Другое</option>
+        </select>
+      </div>
+      <div class="form-row"><label for="techAdd">Что добавить</label><textarea id="techAdd" placeholder="Опишите, что нужно добавить..."></textarea></div>
+      <div class="form-row"><label for="techFix">Что подправить</label><textarea id="techFix" placeholder="Опишите, что нужно подправить..."></textarea></div>
+      <div class="form-row"><label for="techDate">Дата</label><input type="date" id="techDate"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn" id="techSend">Сохранить заявку</button>
+        <button class="btn sec" id="techMail">Отправить на почту</button>
+        <button class="btn sec" id="techCopy">Скопировать текст</button>
+      </div>
+      <div class="form-msg" id="techMsgOut"></div>
+      <p style="font-size:12px;color:var(--muted);margin-top:10px">«Отправить на почту» откроет почтовый клиент с готовым письмом на <b>andreicokolow0405@gmail.com</b>. Для реальной отправки без клиента нужен сервис вроде Formspree — скажите, подключу.</p>
+    </div>
+    <div id="techList"></div>
+  </section>
+
+  <section id="s-sources">
+    <div class="sources">
+      <h3>Официальные источники Black Russia</h3>
+      <p>Правила игры и администрации не подтверждают локальные сроки ЧСМ, процедуру обзвона или критерии отказа для Discord-модераторов. Статья об официальных сообществах подтверждает только, что Discord входит в список официальных сообществ Black Russia.</p>
+      <p>В «Общих правилах серверов» запрет покупки или продажи игровой валюты указан в примечании к пункту 2.28; этот игровой запрет сам по себе не устанавливает критерий отбора модераторов Ryazan [52].</p>
+    </div>
+  </section>
+
+  <section id="s-res">
+    <div class="sec-head"><div class="sec-num">11</div><div><h2>Официальные ресурсы Black Russia</h2><p>Официальные площадки проекта.</p></div></div>
+    <div class="res-grid">
+      <a class="res-item" href="https://vk.ru/blackrussia.online" target="_blank" rel="noopener"><div class="ico">🟦</div><div class="name">VK</div><div class="note">vk.ru/blackrussia.online</div></a>
+      <a class="res-item" href="https://forum.blackrussia.online/" target="_blank" rel="noopener"><div class="ico">💬</div><div class="name">Форум</div><div class="note">forum.blackrussia.online</div></a>
+      <a class="res-item" href="https://discord.gg/blackrussia" target="_blank" rel="noopener"><div class="ico">🎮</div><div class="name">Discord</div><div class="note">discord.gg/blackrussia</div></a>
+    </div>
+  </section>
+
+  <section id="s-music">
+    <div class="sec-head"><div class="sec-num">12</div><div><h2>Музыка</h2><p>Новогодние треки и плеер.</p></div></div>
+    <div class="card">
+      <h3>Треки (VK)</h3>
+      <div class="audio-links">
+        <a href="https://vk.ru/audio-51887618_425580591_d3486d7cfc2f1e2e19" target="_blank" rel="noopener">🎵 Трек 1 — открыть в VK</a>
+        <a href="https://vk.ru/audio605270413_456241021_d5b9eac8515850a1b0" target="_blank" rel="noopener">🎵 Трек 2 — открыть в VK</a>
+      </div>
+      <p style="margin-top:12px">Кнопка <b>🎵</b> внизу справа включает синтезированную мелодию «В лесу родилась ёлочка» (Web Audio, без файла). Треки выше открываются на странице VK — встроить их напрямую как плеер нельзя, VK не отдаёт прямой файл.</p>
+    </div>
+  </section>
+
+  <section id="s-game1">
+    <div class="game">
+      <div class="tag">Мини-игра · только в браузере</div>
+      <h2>Собери снежинки</h2>
+      <p class="sub" style="margin:0 auto 16px">За 20 секунд поймайте как можно больше снежинок. Игра не использует сервер, не собирает и не сохраняет данные.</p>
+      <div class="info"><div>Время: <b id="gTime">20</b> сек.</div><div>Счёт: <b id="gScore">0</b></div></div>
+      <canvas id="gameCanvas" width="640" height="360"></canvas>
+      <button class="btn" id="gStart">Начать игру</button>
+      <p class="hint" id="gHint">Нажмите «Начать игру», чтобы сыграть.</p>
+    </div>
+  </section>
+
+  <section id="s-game2">
+    <div class="game">
+      <div class="tag">Мини-игра · только в браузере</div>
+      <h2>Наряди ёлочку</h2>
+      <p class="sub" style="margin:0 auto 16px">За 20 секунд поймайте как можно больше игрушек и повесьте их на ёлку. Игра не использует сервер, не собирает и не сохраняет данные.</p>
+      <div class="info"><div>Время: <b id="g2Time">20</b> сек.</div><div>Украшений: <b id="g2Score">0</b></div></div>
+      <canvas id="game2Canvas" width="640" height="360"></canvas>
+      <button class="btn" id="g2Start">Начать игру</button>
+      <p class="hint" id="g2Hint">Нажмите «Начать игру», чтобы сыграть.</p>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    Памятка подготовлена исключительно для модерации Discord-сообщества <b>Ryazan [52]</b><br>
+    Автор: <b>Andrei_Cokolov</b><br>
+    <a href="https://vk.com/id753902576" target="_blank" rel="noopener">VK разработчика</a>
+    <div class="dev-note">Писать по делу</div>
+  </div>
+</footer>
+
+<div class="modal-overlay" id="nyModal">
+  <div class="modal">
+    <div class="big-ico">🎄</div>
+    <h3>С Новым 2027 годом!</h3>
+    <p>Дорогие модераторы Discord-сообщества <b>Ryazan [52]</b>!<br><br>
+    Поздравляем вас с наступающим Новым годом. Желаем порядка в каналах, спокойных смен, лёгких обзвонов и только приятных отчётов. Пусть в новом году будет меньше нарушителей и больше поводов для гордости за команду.</p>
+    <button class="btn" id="nyClose">Спасибо!</button>
+    <button class="btn sec" id="nyShowAgain" style="margin-left:8px">Показать ещё раз</button>
+  </div>
+</div>
+
+<script>
+/* ===== НАВИГАЦИЯ ===== */
+(function(){
+  const btns=document.querySelectorAll('.navbtn');
+  btns.forEach(b=>{
+    b.addEventListener('click',()=>{
+      const el=document.getElementById(b.dataset.target);
+      if(el) el.scrollIntoView({behavior:'smooth',block:'start'});
+      btns.forEach(x=>x.classList.remove('active'));
+      b.classList.add('active');
+    });
+  });
+})();
+
+/* ===== МЕЛКИЙ СНЕГ ===== */
+(function(){
+  const c=document.getElementById('snowCanvas'),ctx=c.getContext('2d');
+  let W,H,flakes=[];
+  function resize(){W=c.width=innerWidth;H=c.height=innerHeight;}
+  addEventListener('resize',resize);resize();
+  function make(){return{x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*2.5,vy:.3+Math.random()*.8,vx:(Math.random()-.5)*.4,a:.25+Math.random()*.45,rot:Math.random()*6.28,vr:(Math.random()-.5)*.02};}
+  for(let i=0;i<80;i++)flakes.push(make());
+  (function loop(){
+    ctx.clearRect(0,0,W,H);
+    flakes.forEach(f=>{f.y+=f.vy;f.x+=f.vx;f.rot+=f.vr;if(f.y>H+5){f.y=-5;f.x=Math.random()*W;}if(f.x<-5)f.x=W+5;if(f.x>W+5)f.x=-5;
+      ctx.save();ctx.translate(f.x,f.y);ctx.rotate(f.rot);ctx.globalAlpha=f.a;ctx.fillStyle='#dbeafe';ctx.beginPath();ctx.arc(0,0,f.r,0,6.28);ctx.fill();ctx.restore();});
+    requestAnimationFrame(loop);
+  })();
+})();
+
+/* ===== КРУПНЫЕ БЕЛЫЕ СНЕЖИНКИ ===== */
+(function(){
+  const c=document.getElementById('bigSnow'),ctx=c.getContext('2d');
+  let W,H,flakes=[];
+  function resize(){W=c.width=innerWidth;H=c.height=innerHeight;}
+  addEventListener('resize',resize);resize();
+  function make(){return{x:Math.random()*W,y:Math.random()*H,r:14+Math.random()*22,vy:.15+Math.random()*.35,vx:(Math.random()-.5)*.25,rot:Math.random()*6.28,vr:(Math.random()-.5)*.008,a:.35+Math.random()*.45};}
+  for(let i=0;i<18;i++)flakes.push(make());
+  function drawFlake(f){
+    ctx.save();ctx.translate(f.x,f.y);ctx.rotate(f.rot);ctx.globalAlpha=f.a;
+    ctx.strokeStyle='#ffffff';ctx.lineWidth=2;ctx.lineCap='round';const r=f.r;
+    for(let i=0;i<6;i++){
+      ctx.rotate(Math.PI/3);
+      ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,-r);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(0,-r*.55);ctx.lineTo(r*.34,-r*.82);ctx.moveTo(0,-r*.55);ctx.lineTo(-r*.34,-r*.82);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(0,-r*.3);ctx.lineTo(r*.2,-r*.46);ctx.moveTo(0,-r*.3);ctx.lineTo(-r*.2,-r*.46);ctx.stroke();
+    }
+    ctx.beginPath();ctx.arc(0,0,r*.12,0,6.28);ctx.fillStyle='#ffffff';ctx.fill();
+    ctx.restore();
+  }
+  (function loop(){
+    ctx.clearRect(0,0,W,H);
+    flakes.forEach(f=>{f.y+=f.vy;f.x+=f.vx;f.rot+=f.vr;if(f.y>H+40){f.y=-40;f.x=Math.random()*W;}if(f.x<-40)f.x=W+40;if(f.x>W+40)f.x=-40;drawFlake(f);});
+    requestAnimationFrame(loop);
+  })();
+})();
+
+/* ===== COUNTDOWN ===== */
+(function(){
+  const t=new Date(2027,0,1,0,0,0).getTime();
+  const $d=document.getElementById('d'),$h=document.getElementById('h'),$m=document.getElementById('m'),$s=document.getElementById('s');
+  const pad=n=>String(n).padStart(2,'0');
+  function tick(){let diff=t-Date.now();if(diff<0)diff=0;
+    $d.textContent=Math.floor(diff/864e5);$h.textContent=pad(Math.floor(diff%864e5/36e5));
+    $m.textContent=pad(Math.floor(diff%36e5/6e4));$s.textContent=pad(Math.floor(diff%6e4/1e3));}
+  tick();setInterval(tick,1000);
+})();
+
+/* ===== МУЗЫКА: «В лесу родилась ёлочка» (Web Audio, без файла) ===== */
+(function(){
+  const btn=document.getElementById('musicBtn');
+  let ac=null,playing=false,stopped=false,timer=null;
+  const N={
+    A3:220.00, B3:246.94, C4:261.63, D4:293.66, E4:329.63, F4:349.23,
+    G4:392.00, A4:440.00, B4:493.88, C5:523.25, D5:587.33, E5:659.25
+  };
+  const mel=[
+    [N.A4,1],[N.A4,1],[N.G4,1],[N.A4,1],[N.F4,2],
+    [N.A4,1],[N.A4,1],[N.G4,1],[N.A4,1],[N.F4,2],
+    [N.D4,1],[N.D4,1],[N.E4,1],[N.F4,1],[N.G4,1],[N.F4,1],[N.E4,1],[N.F4,1],
+    [N.A4,1],[N.A4,1],[N.G4,1],[N.A4,1],[N.F4,2]
+  ];
+  function playSynth(){
+    if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();
+    if(ac.state==='suspended')ac.resume();
+    const g=ac.createGain();g.gain.value=.11;g.connect(ac.destination);
+    let t=ac.currentTime+.05;
+    mel.forEach(([f,d])=>{
+      const o=ac.createOscillator();o.type='triangle';o.frequency.value=f;
+      const og=ac.createGain();og.gain.setValueAtTime(0,t);
+      og.gain.linearRampToValueAtTime(.13,t+.02);
+      og.gain.exponentialRampToValueAtTime(.001,t+d*.9);
+      o.connect(og);og.connect(g);o.start(t);o.stop(t+d);
+      t+=d;
+    });
+    return t;
+  }
+  function start(){
+    playing=true;stopped=false;btn.classList.add('playing');btn.textContent='⏸';
+    const loop=()=>{ if(stopped)return; const end=playSynth(); timer=setTimeout(loop,(end-ac.currentTime)*1000-100); };
+    loop();
+  }
+  function stop(){stopped=true;playing=false;clearTimeout(timer);btn.classList.remove('playing');btn.textContent='🎵';}
+  btn.addEventListener('click',()=>{ if(playing)stop(); else start(); });
+})();
+
+/* ===== ФОРМЫ ===== */
+(function(){
+  const $=id=>document.getElementById(id);
+  function save(key,item){const a=JSON.parse(localStorage.getItem(key)||'[]');a.unshift(item);localStorage.setItem(key,JSON.stringify(a.slice(0,50)));}
+  function load(key){return JSON.parse(localStorage.getItem(key)||'[]');}
+  function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+  function renderList(key,elId,fmt){const el=$(elId);const a=load(key);el.innerHTML=a.map(fmt).join('');}
+
+  $('contactSend').addEventListener('click',()=>{
+    const nick=$('contactNick').value.trim(), msg=$('contactMsg').value.trim();
+    if(!nick||!msg){$('contactMsgOut').textContent='Заполните ник и сообщение.';return;}
+    save('contacts',{nick,msg,date:new Date().toLocaleString('ru-RU')});
+    $('contactMsgOut').textContent='Обращение сохранено локально.';
+    $('contactNick').value='';$('contactMsg').value='';
+  });
+
+  const fmtRev=r=>`<div class="entry"><div class="meta"><b>${esc(r.nick)}</b> · ${esc(r.date)}</div><div class="body">${esc(r.text)}</div></div>`;
+  function renderRev(){renderList('reviews','revList',fmtRev);}
+  $('revSend').addEventListener('click',()=>{
+    const nick=$('revNick').value.trim(), text=$('revText').value.trim();
+    if(!nick||!text){$('revMsgOut').textContent='Заполните ник и отзыв.';return;}
+    save('reviews',{nick,text,date:new Date().toLocaleString('ru-RU')});
+    $('revMsgOut').textContent='Отзыв добавлен.';
+    $('revNick').value='';$('revText').value='';renderRev();
+  });
+
+  const fmtTech=t=>`<div class="entry"><div class="meta"><b>${esc(t.nick)}</b> · ${esc(t.date)} · ${esc(t.theme||'')}</div><div class="body"><b>Добавить:</b> ${esc(t.add||'—')}<br><b>Подправить:</b> ${esc(t.fix||'—')}</div></div>`;
+  function renderTech(){renderList('tech','techList',fmtTech);}
+  function techData(){
+    const nick=$('techNick').value.trim();
+    const theme=$('techTheme').value;
+    const add=$('techAdd').value.trim();
+    const fix=$('techFix').value.trim();
+    const date=$('techDate').value||new Date().toISOString().slice(0,10);
+    return {nick,theme,add,fix,date};
+  }
+  $('techSend').addEventListener('click',()=>{
+    const d=techData();
+    if(!d.nick||(!d.add&&!d.fix)){$('techMsgOut').textContent='Укажите ник и хотя бы одно поле.';return;}
+    save('tech',{...d,date:new Date(d.date).toLocaleDateString('ru-RU')});
+    $('techMsgOut').textContent='Заявка сохранена.';
+    $('techNick').value='';$('techAdd').value='';$('techFix').value='';renderTech();
+  });
+  $('techMail').addEventListener('click',()=>{
+    const d=techData();
+    if(!d.nick||(!d.add&&!d.fix)){$('techMsgOut').textContent='Укажите ник и хотя бы одно поле.';return;}
+    const subj=encodeURIComponent(`Тех-раздел Ryazan [52] — ${d.theme} — ${d.nick}`);
+    const body=encodeURIComponent(`Ник: ${d.nick}\nТема: ${d.theme}\nДата: ${d.date}\n\nЧто добавить:\n${d.add||'—'}\n\nЧто подправить:\n${d.fix||'—'}`);
+    window.location.href=`mailto:andreicokolow0405@gmail.com?subject=${subj}&body=${body}`;
+    $('techMsgOut').textContent='Открываю почтовый клиент...';
+  });
+  $('techCopy').addEventListener('click',async()=>{
+    const d=techData();
+    if(!d.nick||(!d.add&&!d.fix)){$('techMsgOut').textContent='Укажите ник и хотя бы одно поле.';return;}
+    const text=`Ник: ${d.nick}\nТема: ${d.theme}\nДата: ${d.date}\nЧто добавить: ${d.add||'—'}\nЧто подправить: ${d.fix||'—'}`;
+    try{ await navigator.clipboard.writeText(text); $('techMsgOut').textContent='Текст скопирован в буфер обмена.'; }
+    catch(e){ $('techMsgOut').textContent='Не удалось скопировать — выделите вручную.'; }
+  });
+
+  renderRev();renderTech();
+  $('techDate').value=new Date().toISOString().slice(0,10);
+})();
+
+/* ===== МОДАЛКА ПОЗДРАВЛЕНИЯ ===== */
+(function(){
+  const modal=document.getElementById('nyModal');
+  const close=document.getElementById('nyClose');
+  const show=document.getElementById('nyShowAgain');
+  function open(){modal.classList.add('show');}
+  function shut(){modal.classList.remove('show');}
+  close.addEventListener('click',()=>{ localStorage.setItem('ny2027Seen','1'); shut(); });
+  show.addEventListener('click',open);
+  modal.addEventListener('click',e=>{ if(e.target===modal){localStorage.setItem('ny2027Seen','1'); shut();} });
+  if(!localStorage.getItem('ny2027Seen')) setTimeout(open,900);
+})();
+
+/* ===== ИГРА 1: СНЕЖИНКИ ===== */
+(function(){
+  const cv=document.getElementById('gameCanvas'),ctx=cv.getContext('2d'),btn=document.getElementById('gStart'),hint=document.getElementById('gHint'),timeEl=document.getElementById('gTime'),scoreEl=document.getElementById('gScore');
+  const W=cv.width,H=cv.height;let flakes=[],score=0,timeLeft=20,running=false,last=0,raf=null,pointer={x:-999,y:-999,active:false};
+  function spawn(){return{x:Math.random()*W,y:-10,r:4+Math.random()*5,vy:.6+Math.random()*1.4,vx:(Math.random()-.5)*.6,rot:Math.random()*6.28,vr:(Math.random()-.5)*.08,life:1};}
+  function drawFlake(f){ctx.save();ctx.translate(f.x,f.y);ctx.rotate(f.rot);ctx.globalAlpha=f.life;ctx.strokeStyle='#bfe3ff';ctx.lineWidth=1.6;const r=f.r;
+    for(let i=0;i<6;i++){ctx.rotate(Math.PI/3);ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,-r);ctx.stroke();ctx.beginPath();ctx.moveTo(0,-r*.55);ctx.lineTo(r*.32,-r*.8);ctx.moveTo(0,-r*.55);ctx.lineTo(-r*.32,-r*.8);ctx.stroke();}ctx.restore();}
+  function draw(){ctx.fillStyle='#0a1220';ctx.fillRect(0,0,W,H);flakes.forEach(drawFlake);}
+  function gameOver(){running=false;cancelAnimationFrame(raf);hint.textContent='Игра окончена! Ваш счёт: '+score+'. Нажмите «Начать игру», чтобы сыграть ещё раз.';btn.disabled=false;btn.textContent='Начать игру';}
+  function loop(ts){if(!running)return;if(!last)last=ts;const dt=Math.min((ts-last)/16.67,3);last=ts;
+    timeLeft-=dt/60;if(timeLeft<=0){timeLeft=0;timeEl.textContent='0';gameOver();return;}timeEl.textContent=Math.ceil(timeLeft);
+    flakes.forEach(f=>{f.y+=f.vy*dt*1.5;f.x+=f.vx*dt;f.rot+=f.vr*dt;if(f.y>H+f.r)f.life-=.08;});
+    if(pointer.active){flakes.forEach(f=>{if(f.life<=0)return;const dx=f.x-pointer.x,dy=f.y-pointer.y;if(dx*dx+dy*dy<(f.r+26)*(f.r+26)){f.life-=.35;if(f.life<=0){score++;scoreEl.textContent=score;}}});}
+    flakes=flakes.filter(f=>f.life>0&&f.y<H+40);if(Math.random()<.09)flakes.push(spawn());
+    draw();raf=requestAnimationFrame(loop);}
+  function start(){flakes=[];score=0;timeLeft=20;last=0;scoreEl.textContent='0';timeEl.textContent='20';hint.textContent='Ловите снежинки мышкой или пальцем!';btn.disabled=true;btn.textContent='Идёт игра…';running=true;raf=requestAnimationFrame(loop);}
+  btn.addEventListener('click',start);
+  function setPointer(e){const r=cv.getBoundingClientRect();const cx=(e.touches?e.touches[0].clientX:e.clientX)-r.left;const cy=(e.touches?e.touches[0].clientY:e.clientY)-r.top;pointer.x=cx*(cv.width/r.width);pointer.y=cy*(cv.height/r.height);pointer.active=true;}
+  cv.addEventListener('mousemove',setPointer);cv.addEventListener('mousedown',setPointer);cv.addEventListener('mouseleave',()=>pointer.active=false);
+  cv.addEventListener('touchstart',e=>{e.preventDefault();setPointer(e);},{passive:false});cv.addEventListener('touchmove',e=>{e.preventDefault();setPointer(e);},{passive:false});cv.addEventListener('touchend',()=>pointer.active=false);
+  for(let i=0;i<14;i++){const f=spawn();f.y=Math.random()*H;flakes.push(f);}draw();
+})();
+
+/* ===== ИГРА 2: НАРЯДИ ЁЛОЧКУ ===== */
+(function(){
+  const cv=document.getElementById('game2Canvas'),ctx=cv.getContext('2d');
+  const btn=document.getElementById('g2Start'),hint=document.getElementById('g2Hint');
+  const timeEl=document.getElementById('g2Time'),scoreEl=document.getElementById('g2Score');
+  const W=cv.width,H=cv.height;
+  let items=[],score=0,timeLeft=20,running=false,last=0,raf=null,pointer={x:-999,y:-999,active:false};
+  let treeOrnaments=[];
+  const tree = {cx:W/2, top:60, bottom:H-20, halfBase:110};
+
+  function spawn(){
+    const kinds=['ball','star','bell','candy'];
+    const kind=kinds[Math.floor(Math.random()*kinds.length)];
+    const colors={ball:'#e5484d',star:'#f5d90a',bell:'#f5a524',candy:'#30a46c'};
+    return {x:Math.random()*W,y:-20,r:10+Math.random()*4,vy:.8+Math.random()*1.3,vx:(Math.random()-.5)*.5,rot:Math.random()*6.28,vr:(Math.random()-.5)*.05,kind,color:colors[kind],life:1,caught:false};
+  }
+  function drawOrnamentItem(o){
+    ctx.save();ctx.translate(o.x,o.y);ctx.rotate(o.rot);ctx.globalAlpha=o.life;const r=o.r;
+    if(o.kind==='ball'){ctx.fillStyle=o.color;ctx.beginPath();ctx.arc(0,0,r,0,6.28);ctx.fill();ctx.fillStyle='rgba(255,255,255,.35)';ctx.beginPath();ctx.arc(-r*.3,-r*.3,r*.3,0,6.28);ctx.fill();}
+    else if(o.kind==='star'){ctx.fillStyle=o.color;ctx.beginPath();for(let i=0;i<10;i++){const ang=Math.PI/5*i-Math.PI/2;const rad=(i%2===0)?r:r*.45;ctx.lineTo(Math.cos(ang)*rad,Math.sin(ang)*rad);}ctx.closePath();ctx.fill();}
+    else if(o.kind==='bell'){ctx.fillStyle=o.color;ctx.beginPath();ctx.moveTo(-r*.7,r*.4);ctx.quadraticCurveTo(-r*.7,-r*.9,0,-r);ctx.quadraticCurveTo(r*.7,-r*.9,r*.7,r*.4);ctx.closePath();ctx.fill();ctx.beginPath();ctx.arc(0,r*.5,r*.25,0,6.28);ctx.fill();}
+    else{ctx.fillStyle=o.color;ctx.fillRect(-r*.7,-r*.4,r*1.4,r*.8);ctx.fillStyle='#fff';ctx.fillRect(-r*.7,-r*.15,r*1.4,r*.15);}
+    ctx.restore();
+  }
+  function drawTree(){
+    ctx.fillStyle='#5a3a1a';ctx.fillRect(tree.cx-14,tree.bottom-26,28,26);
+    ctx.fillStyle='#1f7a3d';const levels=4;
+    for(let i=0;i<levels;i++){
+      const t0=i/levels,t1=(i+1)/levels;
+      const yTop=tree.top+(tree.bottom-tree.top-30)*t0;
+      const yBot=tree.top+(tree.bottom-tree.top-30)*t1;
+      const half=tree.halfBase*(0.35+0.65*t1);
+      ctx.beginPath();ctx.moveTo(tree.cx,yTop-10);ctx.lineTo(tree.cx-half,yBot);ctx.lineTo(tree.cx+half,yBot);ctx.closePath();ctx.fill();
+    }
+    ctx.save();ctx.translate(tree.cx,tree.top-14);ctx.fillStyle='#f5d90a';ctx.beginPath();
+    for(let i=0;i<10;i++){const ang=Math.PI/5*i-Math.PI/2;const rad=(i%2===0)?14:6;ctx.lineTo(Math.cos(ang)*rad,Math.sin(ang)*rad);}
+    ctx.closePath();ctx.fill();ctx.restore();
+    treeOrnaments.forEach(o=>{ctx.save();ctx.translate(o.x,o.y);ctx.fillStyle=o.color;ctx.beginPath();ctx.arc(0,0,o.r,0,6.28);ctx.fill();ctx.fillStyle='rgba(255,255,255,.35)';ctx.beginPath();ctx.arc(-o.r*.3,-o.r*.3,o.r*.3,0,6.28);ctx.fill();ctx.restore();});
+  }
+  function randomTreePoint(){
+    const t=Math.random();
+    const y=tree.top+(tree.bottom-tree.top-30)*t;
+    const half=tree.halfBase*(0.2+0.7*t);
+    const x=tree.cx+(Math.random()*2-1)*half*.75;
+    return {x,y};
+  }
+  function draw(){ctx.fillStyle='#0a1220';ctx.fillRect(0,0,W,H);drawTree();items.forEach(drawOrnamentItem);}
+  function gameOver(){running=false;cancelAnimationFrame(raf);hint.textContent='Игра окончена! Украшений: '+score+'. Нажмите «Начать игру», чтобы сыграть ещё раз.';btn.disabled=false;btn.textContent='Начать игру';}
+  function loop(ts){
+    if(!running)return;if(!last)last=ts;const dt=Math.min((ts-last)/16.67,3);last=ts;
+    timeLeft-=dt/60;if(timeLeft<=0){timeLeft=0;timeEl.textContent='0';gameOver();return;}timeEl.textContent=Math.ceil(timeLeft);
+    items.forEach(o=>{if(o.caught)return;o.y+=o.vy*dt*1.4;o.x+=o.vx*dt;o.rot+=o.vr*dt;if(o.y>H+30)o.life-=.1;});
+    if(pointer.active){items.forEach(o=>{if(o.caught||o.life<=0)return;const dx=o.x-pointer.x,dy=o.y-pointer.y;if(dx*dx+dy*dy<(o.r+24)*(o.r+24)){o.caught=true;o.life=0;score++;scoreEl.textContent=score;const p=randomTreePoint();treeOrnaments.push({x:p.x,y:p.y,r:6+Math.random()*3,color:o.color});}});}
+    items=items.filter(o=>o.life>0&&!o.caught&&o.y<H+40);if(Math.random()<.1)items.push(spawn());
+    draw();raf=requestAnimationFrame(loop);
+  }
+  function start(){items=[];treeOrnaments=[];score=0;timeLeft=20;last=0;scoreEl.textContent='0';timeEl.textContent='20';hint.textContent='Ловите игрушки мышкой или пальцем — они повиснут на ёлке!';btn.disabled=true;btn.textContent='Идёт игра…';running=true;raf=requestAnimationFrame(loop);}
+  btn.addEventListener('click',start);
+  function setPointer(e){const r=cv.getBoundingClientRect();const cx=(e.touches?e.touches[0].clientX:e.clientX)-r.left;const cy=(e.touches?e.touches[0].clientY:e.clientY)-r.top;pointer.x=cx*(cv.width/r.width);pointer.y=cy*(cv.height/r.height);pointer.active=true;}
+  cv.addEventListener('mousemove',setPointer);cv.addEventListener('mousedown',setPointer);cv.addEventListener('mouseleave',()=>pointer.active=false);
+  cv.addEventListener('touchstart',e=>{e.preventDefault();setPointer(e);},{passive:false});cv.addEventListener('touchmove',e=>{e.preventDefault();setPointer(e);},{passive:false});cv.addEventListener('touchend',()=>pointer.active=false);
+  for(let i=0;i<5;i++){const p=randomTreePoint();treeOrnaments.push({x:p.x,y:p.y,r:6,color:['#e5484d','#f5d90a','#f5a524','#30a46c'][i%4]});}
+  draw();
+})();
+</script>
+</body>
+</html>
